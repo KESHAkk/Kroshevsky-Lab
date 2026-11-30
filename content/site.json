@@ -1,0 +1,106 @@
+{
+  "_comment": "Общие данные сайта. Всё в квадратных скобках — заглушки: замените их своими данными. Пустой url означает «ссылки пока нет», тогда показывается только текст.",
+  "site_url": "https://keshakk.github.io/Kroshevsky-Lab",
+  "name": "Kroshevsky lab",
+  "default_lang": "ru",
+  "langs": [
+    "ru",
+    "en"
+  ],
+  "author": {
+    "ru": "Кирилл Крошка",
+    "en": "Kirill Kroshka"
+  },
+  "role": {
+    "ru": "Студент ИТМО (ФТИИ), пишу на Python и C.",
+    "en": "Student at ITMO University (FTII). I write Python and C."
+  },
+  "about": {
+    "ru": "Первый курс, факультет технологий искусственного интеллекта. Больше всего мне интересен бэкенд и сервисы на основе нейросетей: на хакатоне Hack&Change 2026 я отвечал за бэкенд ИИ-консультанта. Нейросетями пользуюсь каждый день как рабочим инструментом. Хочу расти в бэкенд-разработке и инженерии ИИ-систем.",
+    "en": "First year, Faculty of Artificial Intelligence Technologies. I'm most interested in backend development and services built on neural networks: at the Hack&Change 2026 hackathon I was responsible for the backend of an AI consultant. I use neural networks every day as a working tool. I want to grow in backend development and AI systems engineering."
+  },
+  "tagline": {
+    "ru": "Проекты на C и Python. Два из них запускаются прямо здесь, в браузере.",
+    "en": "Projects in C and Python. Two of them run right here, in the browser."
+  },
+  "description": {
+    "ru": "Kroshevsky lab: проекты на C и Python с живыми демо на WebAssembly, лабораторный журнал и резюме.",
+    "en": "Kroshevsky lab: C and Python projects with live WebAssembly demos, a lab journal and a résumé."
+  },
+  "contacts": [
+    {
+      "id": "github",
+      "label": {
+        "ru": "GitHub",
+        "en": "GitHub"
+      },
+      "text": {
+        "ru": "github.com/KESHAkk",
+        "en": "github.com/KESHAkk"
+      },
+      "url": "https://github.com/KESHAkk"
+    },
+    {
+      "id": "email",
+      "label": {
+        "ru": "Почта",
+        "en": "Email"
+      },
+      "text": {
+        "ru": "Kroshevsky.Lab@gmail.com",
+        "en": "Kroshevsky.Lab@gmail.com"
+      },
+      "url": "mailto:Kroshevsky.Lab@gmail.com"
+    },
+    {
+      "id": "telegram",
+      "label": {
+        "ru": "Telegram",
+        "en": "Telegram"
+      },
+      "text": {
+        "ru": "@KESHAlkk",
+        "en": "@KESHAlkk"
+      },
+      "url": "https://t.me/KESHAlkk"
+    }
+  ],
+  "tags": {
+    "c": {
+      "ru": "C",
+      "en": "C"
+    },
+    "python": {
+      "ru": "Python",
+      "en": "Python"
+    },
+    "wasm": {
+      "ru": "WebAssembly",
+      "en": "WebAssembly"
+    },
+    "simulation": {
+      "ru": "симуляция",
+      "en": "simulation"
+    },
+    "algorithms": {
+      "ru": "алгоритмы",
+      "en": "algorithms"
+    },
+    "demo": {
+      "ru": "живое демо",
+      "en": "live demo"
+    },
+    "notes": {
+      "ru": "заметки",
+      "en": "notes"
+    },
+    "backend": {
+      "ru": "бэкенд",
+      "en": "backend"
+    },
+    "ai": {
+      "ru": "ИИ",
+      "en": "AI"
+    }
+  }
+}

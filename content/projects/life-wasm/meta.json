@@ -1,0 +1,38 @@
+{
+  "title": {
+    "ru": "Игра «Жизнь»",
+    "en": "Game of Life"
+  },
+  "summary": {
+    "ru": "Клеточный автомат Конвея на C. Собран в WebAssembly и работает прямо на этой странице.",
+    "en": "Conway's cellular automaton in C, compiled to WebAssembly and running right on this page."
+  },
+  "date": "2026-11",
+  "stack": [
+    "C",
+    "WebAssembly",
+    "Canvas"
+  ],
+  "tags": [
+    "c",
+    "wasm",
+    "simulation",
+    "demo"
+  ],
+  "demo": "life",
+  "order": 1,
+  "links": [
+    {
+      "label": {
+        "ru": "Исходный код",
+        "en": "Source code"
+      },
+      "text": {
+        "ru": "wasm/life.c в репозитории сайта",
+        "en": "wasm/life.c in the site repository"
+      },
+      "url": "https://github.com/KESHAkk/Kroshevsky-Lab/blob/main/wasm/life.c"
+    }
+  ],
+  "hue": 135
+}

@@ -1,0 +1,47 @@
+/* Терминал: окно с выводом, список подсказок, строка ввода. На внутренних страницах он открывается в диалоге. */
+.term { min-width: 0; overflow: hidden; border: 1px solid var(--ink); background: var(--win); font: 400 13.5px/1.65 var(--mono);
+  box-shadow: 6px 6px 0 var(--sel) }
+.term-bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--bg2); font: 500 12.5px/1.4 var(--sans); color: var(--ink2) }
+.term-cwd { margin-left: auto; font-family: var(--mono) }
+.term-x { padding: 2px 9px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); font-size: 12.5px }
+.term-out { height: 15.5em; overflow-y: auto; padding: 12px 16px 6px; overscroll-behavior: contain }
+.term-out p { white-space: pre-wrap; overflow-wrap: anywhere }
+.term-out .cmd { color: var(--ink) }
+.term-out .cmd::before { content: "$ "; color: var(--hue) }
+.term-out .err { color: var(--ink) }
+.term-out .dim { color: var(--ink2) }
+.term-out a { color: var(--hue) }
+.term-out .cols { display: flex; flex-wrap: wrap; gap: 0 2.2em }
+/* подсказки автодополнения: по ним можно нажать пальцем */
+.term-sugg { display: grid; gap: 1px; margin: 0 10px 2px; padding: 5px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg2) }
+.term-sugg button { display: grid; grid-template-columns: minmax(7em, auto) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 9px; border: 0; border-radius: 2px; background: none; text-align: left }
+.term-sugg button:hover, .term-sugg button.on { background: var(--sel) }
+.term-sugg span { font: 400 14px/1.4 var(--sans); color: var(--ink2) }
+.term-sugg button.on span { color: var(--ink) }
+.term-in { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 16px; border-top: 1px solid var(--line) }
+.term-in .pr { color: var(--hue) }
+/* 16 px в поле ввода: иначе Safari на телефоне приближает страницу при фокусе */
+.term-in input { flex: 1; min-width: 0; height: 34px; padding: 0; border: 0; background: none; font: 400 16px/1 var(--mono); caret-color: var(--hue) }
+.term-in input:focus { outline: none }
+.term-in:focus-within { box-shadow: inset 0 0 0 2px var(--hue) }
+.key { min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg2); font: 500 12px/1 var(--mono); color: var(--ink2) }
+.key:not(:disabled):hover { border-color: var(--edge); color: var(--ink) }
+.term-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 4px; border-top: 1px solid var(--line) }
+.term-chips .chip { min-height: 28px; padding: 0 10px; font: 400 12.5px/1 var(--mono) }
+.term-hint { padding: 6px 16px 12px; font: 400 12.5px/1.45 var(--sans); color: var(--ink2) }
+
+.palette { width: min(720px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: max(12px, 9vh) auto auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible }
+.palette::backdrop { background: rgba(5, 7, 12, .55) }
+.palette .term { box-shadow: none }
+.palette .term-out { height: min(42vh, 22em) }
+
+@media (max-width: 720px) {
+  .term { font-size: 12.5px }
+  .term-out { height: 13em }
+  .key-run { display: none }
+}
+
+/* вывод neofetch */
+.nf { display: flex; gap: 18px; align-items: flex-start; padding-block: 6px }
+.nf svg { flex: none; width: 54px; height: 54px; margin-top: 4px }
+.nf-name { font-weight: 500 }

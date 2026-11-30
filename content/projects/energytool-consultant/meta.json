@@ -1,0 +1,29 @@
+{
+  "title": {
+    "ru": "ИИ-консультант для МТС Energytool",
+    "en": "AI consultant for MTS Energytool"
+  },
+  "summary": {
+    "ru": "Хакатон Hack&Change 2026: чат-консультант для сайта, который отвечает только по базе знаний компании и доводит диалог до заявки. Я отвечал за бэкенд.",
+    "en": "Hack&Change 2026 hackathon: a website chat consultant that answers only from the company's knowledge base and walks the visitor to a sales request. I was responsible for the backend."
+  },
+  "date": "2026-11",
+  "stack": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "RAG",
+    "LLM"
+  ],
+  "tags": [
+    "python",
+    "backend",
+    "ai"
+  ],
+  "demo": null,
+  "preview": "chat",
+  "order": 3,
+  "links": [],
+  "hue": 15
+}

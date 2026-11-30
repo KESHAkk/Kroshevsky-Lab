@@ -1,0 +1,54 @@
+/* Кнопки, метки, карточки, поля. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--ink); font-weight: 500; font-size: 15px; line-height: 1.2; text-decoration: none }
+.btn:hover { border-color: var(--edge) }
+.btn:disabled { color: var(--ink2); border-color: var(--line) }
+.btn-main { border-color: var(--ink); background: var(--ink); color: var(--bg) }
+.btn-main:disabled { border-color: var(--line); background: var(--bg2); color: var(--ink2) }
+.linklike { padding: 0; border: 0; background: none; color: var(--hue); text-decoration: underline; text-underline-offset: 3px }
+.chip { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); font-size: 13.5px; line-height: 1.2 }
+.chip:hover { border-color: var(--edge) }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg) }
+.badge.live i { width: 8px; height: 8px; background: var(--hue) }
+/* команда над разделом: та же, что в терминале выводит этот раздел */
+.cmdline { display: inline-flex; gap: .6em; margin-bottom: 10px; padding: 3px 0; border: 0; background: none; font: 400 13.5px/1.5 var(--mono); color: var(--ink2) }
+.cmdline:enabled:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px }
+.cmdline:disabled { cursor: default }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 12.5px; line-height: 1.4; color: var(--ink2); white-space: nowrap }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none }
+.tags li { padding: 2px 9px; border: 1px solid var(--line); border-radius: 2px; font-size: 13px; line-height: 1.5; color: var(--ink2) }
+.field { display: grid; gap: 5px; font-size: 13.5px; color: var(--ink2) }
+.field input[type="search"], .field select { min-height: 42px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--win); color: var(--ink); font-size: 16px }
+.field-range { min-width: 150px }
+.field input[type="range"] { width: 100%; height: 26px; accent-color: var(--hue) }
+
+/* сетка карточек: одна рамка, между ячейками волосные линии (зазор в 1 px показывает фон контейнера) */
+.cards { display: grid; gap: 1px; list-style: none; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--line) }
+.cards > li { display: grid; background: var(--bg) }
+.cards-home { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) }
+.cards-list { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.cards-list > li:last-child:nth-child(odd) { grid-column: 1 / -1 }
+.card { display: grid; gap: 12px; align-content: start; min-width: 0; padding: 18px 20px 20px; background: var(--bg) }
+.card-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px }
+.card-title { font-size: 17px }
+.card-title a { text-decoration: none }
+.card-title a:hover { text-decoration: underline }
+.card-title .ph { font-weight: 500; font-size: 15px }
+.card-text { font-size: 15px; line-height: 1.5; color: var(--ink2) }
+.card-meta { font-size: 14px; color: var(--ink2) }
+.pv { display: block; width: 100%; height: auto; max-height: 132px }
+.pv-on { fill: var(--hue) }
+.pv-dim { fill: var(--line) }
+.pv-cur { fill: var(--ink) }
+
+.rows { border-top: 1px solid var(--line) }
+.row { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 4px 24px; padding-block: 16px; border-bottom: 1px solid var(--line) }
+.row time { grid-row: span 2; font-size: 14px; color: var(--ink2); padding-top: 2px }
+.row-title a { text-decoration: none }
+.row-title a:hover { text-decoration: underline }
+.row-text { font-size: 15px; color: var(--ink2) }
+
+@media (max-width: 860px) {
+  .cards-home, .cards-list { grid-template-columns: minmax(0, 1fr) }
+  .row { grid-template-columns: minmax(0, 1fr) }
+  .row time { grid-row: auto }
+}

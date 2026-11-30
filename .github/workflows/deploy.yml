@@ -1,0 +1,66 @@
+# Порядок: программы на C → WebAssembly, сборка сайта, тесты, и только после успеха публикация на GitHub Pages.
+name: Сборка и публикация
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# по умолчанию у задач есть только право читать репозиторий
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Компилятор для WebAssembly
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld
+
+      - name: Сборка WebAssembly
+        run: sh wasm/build.sh
+
+      - name: Адрес сайта на GitHub Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Сборка сайта
+        env:
+          # адрес берётся из настроек Pages; в pull request остаётся значение из content/site.json
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python build.py
+
+      - name: Тесты
+        run: python -m unittest discover -s tests -v
+
+      - name: Архив сайта для публикации
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    # публикуем только ветку main и только если сборка и тесты прошли
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

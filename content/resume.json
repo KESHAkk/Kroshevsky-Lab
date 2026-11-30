@@ -1,0 +1,95 @@
+{
+  "_comment": "Резюме. Каждое поле есть в двух языках. Замените заглушки; лишние пункты можно удалить.",
+  "headline": {
+    "ru": "Стажёр-разработчик: backend, Python и C",
+    "en": "Software engineering intern: backend, Python and C"
+  },
+  "summary": {
+    "ru": "Студент первого курса ИТМО (ФТИИ). Пишу на Python и C. На хакатоне Hack&Change 2026 отвечал за бэкенд ИИ-консультанта: FastAPI, PostgreSQL, Docker, поиск по базе знаний и проверки ответов модели. Уверенно пользуюсь нейросетями в разработке. Ищу стажировку в бэкенд-разработке.",
+    "en": "First-year student at ITMO University (Faculty of AI Technologies). I write Python and C. At the Hack&Change 2026 hackathon I was responsible for the backend of an AI consultant: FastAPI, PostgreSQL, Docker, knowledge-base search and checks of model answers. I use neural networks confidently in development. Looking for a backend internship."
+  },
+  "sections": [
+    {
+      "title": {
+        "ru": "Образование",
+        "en": "Education"
+      },
+      "items": [
+        {
+          "title": {
+            "ru": "Университет ИТМО, факультет технологий искусственного интеллекта",
+            "en": "ITMO University, Faculty of Artificial Intelligence Technologies"
+          },
+          "period": {
+            "ru": "2026 — наст. время",
+            "en": "2026 — present"
+          },
+          "text": {
+            "ru": "Бакалавриат, 1 курс.",
+            "en": "Bachelor's programme, first year."
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "ru": "Навыки",
+        "en": "Skills"
+      },
+      "items": [
+        {
+          "title": {
+            "ru": "Языки",
+            "en": "Languages"
+          },
+          "text": {
+            "ru": "Python, C, SQL",
+            "en": "Python, C, SQL"
+          }
+        },
+        {
+          "title": {
+            "ru": "Инструменты",
+            "en": "Tools"
+          },
+          "text": {
+            "ru": "FastAPI, PostgreSQL, Docker и Docker Compose, pytest, Git и GitHub, GitHub Actions, терминал macOS и Linux, SSH, API языковых моделей (GigaChat, OpenAI-совместимые), нейросети как инструмент разработки",
+            "en": "FastAPI, PostgreSQL, Docker and Docker Compose, pytest, Git and GitHub, GitHub Actions, macOS and Linux command line, SSH, LLM APIs (GigaChat, OpenAI-compatible), neural networks as a development tool"
+          }
+        },
+        {
+          "title": {
+            "ru": "Иностранные языки",
+            "en": "Spoken languages"
+          },
+          "text": {
+            "ru": "Русский — родной, английский — B1",
+            "en": "Russian — native, English — B1"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "ru": "Опыт",
+        "en": "Experience"
+      },
+      "items": [
+        {
+          "title": {
+            "ru": "Хакатон Hack&Change 2026, кейс МТС Energytool",
+            "en": "Hack&Change 2026 hackathon, MTS Energytool case"
+          },
+          "period": {
+            "ru": "Ноябрь 2026",
+            "en": "November 2026"
+          },
+          "text": {
+            "ru": "Бэкенд ИИ-консультанта для сайта в команде из пяти человек: ядро ответов на основе поиска по базе знаний (RAG), API на FastAPI, PostgreSQL, запуск через Docker Compose, тесты и локальная оценка качества ответов.",
+            "en": "Backend of a website AI consultant in a team of five: an answer core based on knowledge-base search (RAG), a FastAPI API, PostgreSQL, Docker Compose deployment, tests and local evaluation of answer quality."
+          }
+        }
+      ]
+    }
+  ]
+}

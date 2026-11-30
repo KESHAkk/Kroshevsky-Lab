@@ -1,0 +1,38 @@
+{
+  "title": {
+    "ru": "Визуализатор сортировок",
+    "en": "Sorting visualizer"
+  },
+  "summary": {
+    "ru": "Пять алгоритмов сортировки на C, которые выполняются по одному шагу. Видно каждое сравнение и каждую перестановку.",
+    "en": "Five sorting algorithms in C that run one step at a time, so every comparison and every swap is visible."
+  },
+  "date": "2026-11",
+  "stack": [
+    "C",
+    "WebAssembly",
+    "Canvas"
+  ],
+  "tags": [
+    "c",
+    "wasm",
+    "algorithms",
+    "demo"
+  ],
+  "demo": "sort",
+  "order": 2,
+  "links": [
+    {
+      "label": {
+        "ru": "Исходный код",
+        "en": "Source code"
+      },
+      "text": {
+        "ru": "wasm/sort.c в репозитории сайта",
+        "en": "wasm/sort.c in the site repository"
+      },
+      "url": "https://github.com/KESHAkk/Kroshevsky-Lab/blob/main/wasm/sort.c"
+    }
+  ],
+  "hue": 285
+}
