@@ -17,7 +17,7 @@ from email.utils import format_datetime
 from urllib.parse import urlparse
 from xml.sax.saxutils import escape as x
 
-from . import lab, md, pages, png
+from . import lab, md, pages, png, extras
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -67,8 +67,8 @@ def load(content):
         both(meta["title"], langs, f"{d.name}: title")
         both(meta["summary"], langs, f"{d.name}: summary")
         need(re.match(r"^\d{4}-\d{2}(-\d{2})?$", meta["date"]), f"{d.name}: date в виде 2026-11 или 2026-11-08")
-        need(meta.get("demo") in (None, "life", "sort"), f"{d.name}: demo может быть life, sort или null")
-        need(meta.get("preview") in (None, "chat"), f"{d.name}: preview может быть chat или отсутствовать")
+        need(meta.get("demo") in (None, *extras.LABELS), f"{d.name}: неизвестное демо")
+        need(meta.get("preview") in (None, "chat", "queue"), f"{d.name}: preview может быть chat, queue или отсутствовать")
         need(isinstance(meta.get("hue", 0), int) and 0 <= meta.get("hue", 0) < 360, f"{d.name}: hue — целое число от 0 до 359 (угол на цветовом круге)")
         for tag in meta["tags"]:
             need(SLUG.match(tag), f"{d.name}: тег {tag!r}: только латиница, цифры и дефис")
@@ -142,36 +142,44 @@ def collect_assets(static, theme, projects):
     css = tokens_css(theme) + hues_css(projects) + "".join((static / "css" / name).read_text(encoding="utf-8") for name in CSS_ORDER)
     files["css/site.css"] = css.encode("utf-8")
     files["css/print.css"] = (static / "css" / "print.css").read_bytes()
+    for p in sorted((static / "krow").glob("*.webp")):
+        files[f"krow/{p.name}"] = p.read_bytes()
     for p in sorted((static / "js").glob("*.js")):
-        files[f"js/{p.name}"] = p.read_bytes()
+        source = p.read_bytes()
+        files[f"js/{p.name}"] = re.sub(rb"^(?://[^\n]*\n)+", b"", source)
     for p in sorted((static / "wasm").glob("*.wasm")) if (static / "wasm").exists() else []:
         files[f"wasm/{p.name}"] = p.read_bytes()
     return files
 
 
-def site_data(site, i18n, lang, projects, posts, plain_urls, stamp):
+def site_data(site, i18n, lang, projects, experiments, posts, plain_urls, stamp):
     """Данные для терминала и поиска на одном языке: подписи, дерево «файлов», поисковый индекс."""
     t = i18n[lang]
     tr = lambda v: v[lang]
     labels = lambda tags: [tr(site["tags"][tag]) if tag in site["tags"] else tag for tag in tags]
-    cut = lambda s, n=1400: s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…"
+    cut = lambda s, n=3000: s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + "…"
     about = f"{tr(site['author'])}. {tr(site['role'])} {tr(site['about'])}"
     tree = {"n": "", "k": "d", "u": f"{lang}/", "c": [
         {"n": "about.md", "k": "f", "u": f"{lang}/", "h": t["nav_home"], "t": about},
         {"n": "projects", "k": "d", "u": f"{lang}/projects/", "h": t["projects"], "c": [
             {"n": p["slug"], "k": "d", "u": f"{lang}/projects/{p['slug']}/", "h": tr(p["title"]), "demo": bool(p.get("demo")),
-             "t": cut(f"{tr(p['title'])}. {tr(p['summary'])} {', '.join(p['stack'])}. {p['text'][lang]}"), "c": []} for p in projects]},
+             "c": []} for p in projects]},
         {"n": "journal", "k": "d", "u": f"{lang}/journal/", "h": t["journal"], "c": [
-            {"n": f"{p['slug']}.md", "k": "f", "u": f"{lang}/journal/{p['slug']}/", "h": p["meta"][lang]["title"],
-             "t": cut(f"{p['meta'][lang]['title']}. {p['meta'][lang]['summary']} {p['text'][lang]}")} for p in posts]},
+            {"n": f"{p['slug']}.md", "k": "f", "u": f"{lang}/journal/{p['slug']}/", "h": p["meta"][lang]["title"]} for p in posts]},
+        {"n": "experiments", "k": "d", "u": f"{lang}/experiments/", "h": t["experiments"], "c": [
+            {"n": p["slug"], "k": "f", "u": f"{lang}/projects/{p['slug']}/", "h": tr(p["title"])} for p in experiments]},
+        {"n": "now.md", "k": "f", "u": f"{lang}/now/", "h": t["now"]},
         {"n": "resume.md", "k": "f", "u": f"{lang}/resume/", "h": t["resume"], "t": f"{t['resume']}: {tr(site['author'])}. {tr(site['role'])}"},
     ]}
     docs = [{"u": f"{lang}/", "title": site["name"], "kind": t["nav_home"], "tags": [], "text": about},
             {"u": f"{lang}/resume/", "title": t["resume"], "kind": t["resume"], "tags": [], "text": tr(site["role"])}]
-    docs += [{"u": f"{lang}/projects/{p['slug']}/", "title": tr(p["title"]), "kind": t["projects"], "tags": p["tags"] + labels(p["tags"]) + p["stack"],
-              "text": cut(f"{tr(p['summary'])} {p['text'][lang]}", 3000)} for p in projects]
+    for section, items in (("projects", projects), ("experiments", experiments)):
+        docs += [{"u": f"{lang}/projects/{p['slug']}/", "title": tr(p["title"]), "kind": t[section],
+                  "experiment": section == "experiments", "tags": p["tags"] + labels(p["tags"]) + p["stack"],
+                  "text": cut(f"{tr(p['summary'])} {p['text'][lang]}", 3000)} for p in items]
     docs += [{"u": f"{lang}/journal/{p['slug']}/", "title": p["meta"][lang]["title"], "kind": t["journal"], "tags": p["tags"] + labels(p["tags"]),
               "text": cut(f"{p['meta'][lang]['summary']} {p['text'][lang]}", 3000)} for p in posts]
+    docs += [{"u": f"{lang}/{key}/", "title": t[key], "kind": t[key], "tags": [], "text": t[key]} for key in ("experiments", "now")]
     strings = {k: v for k, v in t.items() if k.startswith(("term_", "theme", "nf_"))}
     meta = {"name": site["name"], "date": stamp["date"], "rev": stamp["rev"], "pages": pages.SITE_PAGES, "kb": f"{pages.SITE_KB} {t['foot_kb']}"}
     return {"lang": lang, "langs": site["langs"], "plain": plain_urls, "strings": strings, "meta": meta, "tree": tree, "docs": docs}
@@ -237,7 +245,9 @@ def build(out=None, content=None, static=None, site_url=None, plain_urls=False, 
     static = pathlib.Path(static or ROOT / "static")
     say = (lambda *a: None) if quiet else print
 
-    site, i18n, projects, posts, resume = load(content)
+    site, i18n, all_items, posts, resume = load(content)
+    projects = [p for p in all_items if not p.get("experiment")]
+    experiments = [p for p in all_items if p.get("experiment")]
     if site_url or os.environ.get("SITE_URL"):
         site["site_url"] = site_url or os.environ["SITE_URL"]
     theme = read_json(ROOT / "theme.json")
@@ -245,9 +255,14 @@ def build(out=None, content=None, static=None, site_url=None, plain_urls=False, 
     langs = site["langs"]
 
     # ассеты и данные: от их содержимого зависит версия, она же имя папки
-    assets = collect_assets(static, theme, projects)
+    assets = collect_assets(static, theme, all_items)
+    now_data = read_json(content / "now.json")
     for lang in langs:
-        assets[f"data/{lang}.json"] = json.dumps(site_data(site, i18n, lang, projects, posts, plain_urls, stamp), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        data = site_data(site, i18n, lang, projects, experiments, posts, plain_urls, stamp)
+        data["docs"][-1]["text"] = " ".join(md.plain(" ".join(sec[lang])) for sec in now_data)
+        bodies = {doc["u"]: doc.pop("text") for doc in data["docs"][2:]}
+        for filename, payload in [(lang, data), (f"{lang}-text", bodies)]:
+            assets[f"data/{filename}.json"] = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     digest = hashlib.sha256()
     for name in sorted(assets):
         digest.update(name.encode() + b"\0" + assets[name] + b"\0")
@@ -262,22 +277,29 @@ def build(out=None, content=None, static=None, site_url=None, plain_urls=False, 
         return pages.Ctx(site=site, t=i18n[lang], lang=lang, path=path, root="../" * depth, ver=ver, stamp=stamp, plain_urls=plain_urls)
 
     html_pages, map_entries = {}, []
-    hued = [p["hue"] for p in projects if "hue" in p]
+    hued = [p["hue"] for p in all_items if "hue" in p]
     tints = {name: [lab.color(h, name) for h in hued] for name in ("light", "dark")}
     for lang in langs:
+        now = [(sec["id"],sec[lang][0],sec[lang][1]) for sec in now_data]
+        for slug,_,_ in now:
+            need(SLUG.match(slug), "now: invalid section id")
         put = lambda path, html: html_pages.__setitem__(f"{lang}/{path}index.html", html)
         put("", pages.home(ctx(lang, ""), projects, posts, tints))
+        for extra in ("now/", "experiments/"):
+            put(extra, pages.more(ctx(lang, extra), experiments, now))
         put("projects/", pages.projects_index(ctx(lang, "projects/"), projects))
-        for i, p in enumerate(projects):
-            path = f"projects/{p['slug']}/"
-            put(path, pages.project_page(ctx(lang, path), p, projects[i - 1] if i else None, projects[i + 1] if i + 1 < len(projects) else None))
+        # Сохраняем адреса демо, но листаем страницы только внутри своего раздела.
+        for items in (projects, experiments):
+            for i, p in enumerate(items):
+                path = f"projects/{p['slug']}/"
+                put(path, pages.project_page(ctx(lang, path), p, items[i - 1] if i else None, items[i + 1] if i + 1 < len(items) else None))
         put("journal/", pages.journal_index(ctx(lang, "journal/"), posts))
         for i, p in enumerate(posts):
             path = f"journal/{p['slug']}/"
             put(path, pages.post_page(ctx(lang, path), p, posts[i + 1] if i + 1 < len(posts) else None, posts[i - 1] if i else None))
         put("resume/", pages.resume_page(ctx(lang, "resume/"), resume, projects))
         put("resume/print/", pages.resume_print(ctx(lang, "resume/print/"), resume, projects))
-    map_entries = [("", None), ("projects/", None)] + [(f"projects/{p['slug']}/", None) for p in projects] \
+    map_entries = [("", None), ("now/", None), ("experiments/", None), ("projects/", None)] + [(f"projects/{p['slug']}/", None) for p in all_items] \
         + [("journal/", None)] + [(f"journal/{p['slug']}/", p["date"]) for p in posts] + [("resume/", None)]
 
     base_path = urlparse(site["site_url"]).path.rstrip("/")
@@ -296,6 +318,10 @@ def build(out=None, content=None, static=None, site_url=None, plain_urls=False, 
         files[f"assets/fonts/{p.name}"] = p.read_bytes()
     files["assets/favicon.svg"] = png.favicon_svg(theme).encode("utf-8")
     files["assets/og.png"] = png.og_image(theme)
+    for project in all_items:
+        slug = project["slug"]
+        title = extras.LABELS.get(project.get("demo"), slug.upper()[:14])
+        files[f"assets/og/{slug}.png"] = png.project_image(theme,title,lab.color(project.get("hue",180),"dark"))
     files["sitemap.xml"] = sitemap(site, map_entries).encode("utf-8")
     files["robots.txt"] = f"User-agent: *\nAllow: /\nSitemap: {site['site_url'].rstrip('/')}/sitemap.xml\n".encode("utf-8")
     files[".nojekyll"] = b""                                # GitHub Pages: не пропускать сайт через Jekyll
@@ -307,7 +333,7 @@ def build(out=None, content=None, static=None, site_url=None, plain_urls=False, 
         if path.endswith("index.html") and not plain_urls:
             return path[:-len("index.html")] or "./"
         return path
-    precache = sorted(cache_url(p) for p in files if p.endswith((".html", ".css", ".js", ".json", ".wasm", ".woff2", ".svg")) and p != "index.html")
+    precache = sorted(cache_url(p) for p in files if p.endswith((".html", ".css", ".js", ".json", ".wasm", ".woff2", ".svg", ".webp")) and p != "index.html")
     sw_digest = hashlib.sha256()
     for p in sorted(files):
         sw_digest.update(p.encode() + b"\0" + files[p] + b"\0")

@@ -19,9 +19,10 @@
   "tags": [
     "python",
     "backend",
-    "ai"
+    "ai",
+    "demo"
   ],
-  "demo": null,
+  "demo": "chat",
   "preview": "chat",
   "order": 3,
   "links": [],

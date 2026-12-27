@@ -1,0 +1,25 @@
+{
+  "title": {
+    "ru": "Hash Lab",
+    "en": "Hash Lab"
+  },
+  "summary": {
+    "ru": "Вставка, поиск и удаление в хеш-таблице. Видно, какие ключи попали в одну цепочку и сколько сравнений потребовал поиск.",
+    "en": "Insert, search and delete keys in a hash table. Inspect collisions and count comparisons."
+  },
+  "stack": [
+    "JavaScript",
+    "DOM"
+  ],
+  "tags": [
+    "javascript",
+    "algorithms",
+    "demo"
+  ],
+  "order": 16,
+  "date": "2026-12",
+  "hue": 335,
+  "demo": "hash",
+  "experiment": true,
+  "links": []
+}

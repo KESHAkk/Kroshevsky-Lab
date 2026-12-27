@@ -53,6 +53,7 @@ function sort(svg) {
 }
 
 export function mount(svg) {
+  if (!['life','sort'].includes(svg.dataset.pv)) return;
   const card = svg.closest('.card');
   const model = svg.dataset.pv === 'life' ? life(svg) : sort(svg);
   let timer = 0;

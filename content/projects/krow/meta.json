@@ -1,0 +1,27 @@
+{
+  "title": {
+    "ru": "Krow — очередь на защиту лабораторных",
+    "en": "Krow — a queue for lab assessments"
+  },
+  "summary": {
+    "ru": "Telegram-бот и мини-приложение для записи на защиту лабораторных. Симулятор показывает, как прошлые места в очереди влияют на шансы в следующей жеребьёвке.",
+    "en": "A Telegram bot and Mini App for lab sign-ups. An interactive simulation shows how past positions affect the odds in the next draw."
+  },
+  "date": "2026-12",
+  "stack": [
+    "JavaScript",
+    "Node.js",
+    "SQLite",
+    "Telegram Mini Apps"
+  ],
+  "tags": [
+    "javascript",
+    "backend",
+    "algorithms",
+    "demo"
+  ],
+  "demo": "queue",
+  "order": 0,
+  "links": [],
+  "hue": 220
+}

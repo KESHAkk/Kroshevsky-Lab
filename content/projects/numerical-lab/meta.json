@@ -1,0 +1,25 @@
+{
+  "title": {
+    "ru": "Numerical Lab",
+    "en": "Numerical Lab"
+  },
+  "summary": {
+    "ru": "Поиск корня на графике. Сравни деление пополам, метод Ньютона и метод секущих на одной функции.",
+    "en": "Find a root on a plot. Compare bisection, Newton and the secant method on the same function."
+  },
+  "stack": [
+    "JavaScript",
+    "Canvas"
+  ],
+  "tags": [
+    "javascript",
+    "algorithms",
+    "demo"
+  ],
+  "order": 17,
+  "date": "2026-12",
+  "hue": 45,
+  "demo": "numerical",
+  "experiment": true,
+  "links": []
+}

@@ -20,12 +20,12 @@
     "en": "First year, Faculty of Artificial Intelligence Technologies. I'm most interested in backend development and services built on neural networks: at the Hack&Change 2026 hackathon I was responsible for the backend of an AI consultant. I use neural networks every day as a working tool. I want to grow in backend development and AI systems engineering."
   },
   "tagline": {
-    "ru": "Проекты на C и Python. Два из них запускаются прямо здесь, в браузере.",
-    "en": "Projects in C and Python. Two of them run right here, in the browser."
+    "ru": "Проекты на C, Python и JavaScript. Алгоритмы и эксперименты можно запустить прямо здесь.",
+    "en": "Projects in C, Python and JavaScript. Run algorithms and experiments right here."
   },
   "description": {
-    "ru": "Kroshevsky lab: проекты на C и Python с живыми демо на WebAssembly, лабораторный журнал и резюме.",
-    "en": "Kroshevsky lab: C and Python projects with live WebAssembly demos, a lab journal and a résumé."
+    "ru": "Kroshevsky lab: проекты на C, Python и JavaScript с живыми демо на WebAssembly, лабораторный журнал и резюме.",
+    "en": "Kroshevsky lab: C, Python and JavaScript projects with live WebAssembly demos, a lab journal and a résumé."
   },
   "contacts": [
     {
@@ -73,6 +73,10 @@
     "python": {
       "ru": "Python",
       "en": "Python"
+    },
+    "javascript": {
+      "ru": "JavaScript",
+      "en": "JavaScript"
     },
     "wasm": {
       "ru": "WebAssembly",

@@ -80,3 +80,33 @@ def favicon_svg(theme):
     cells = "".join(f'<rect x="{9 + col * 9}" y="{9 + r * 9}" width="7" height="7" fill="{d["ink"]}"/>'
                     for r, col in [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)])
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 43"><rect width="43" height="43" rx="9" fill="{d["bg"]}"/>{cells}</svg>\n'
+
+GLYPHS.update({ch: pattern.split() for ch, pattern in {
+    'C':'01111 10000 10000 10000 10000 10000 01111',
+    'D':'11110 10001 10001 10001 10001 10001 11110',
+    'F':'11111 10000 10000 11110 10000 10000 10000',
+    'G':'01111 10000 10000 10111 10001 10001 01110',
+    'I':'11111 00100 00100 00100 00100 00100 11111',
+    'M':'10001 11011 10101 10101 10001 10001 10001',
+    'N':'10001 11001 11001 10101 10011 10011 10001',
+    'P':'11110 10001 10001 11110 10000 10000 10000',
+    'T':'11111 00100 00100 00100 00100 00100 00100',
+    'U':'10001 10001 10001 10001 10001 10001 01110',
+    'W':'10001 10001 10001 10101 10101 11011 10001',
+}.items()})
+
+
+def project_image(theme, label, accent):
+    d = theme["dark"]
+    c = Canvas(1200, 630, d["bg"])
+    for y in range(24, 630, 24):
+        for x in range(24, 1200, 24):
+            c.rect(x, y, 3, 3, d["grid"])
+    c.text("KROSHEVSKY LAB", 80, 80, 6, accent)
+    cell = min(21, 1040 // (6 * len(label)))
+    c.text(label, 80, 306 - cell * 3, cell, d["ink"], gap=2)
+    for i in range(43):
+        n = (ord(label[i % len(label)]) + i * 7) % 5 + 1
+        for j in range(n):
+            c.rect(80 + i * 24, 555 - j * 19, 17, 15, accent)
+    return c.png()

@@ -1,0 +1,22 @@
+[
+  {
+    "id":"focus",
+    "ru":["В работе","**Декабрь 2026 · ИТМО**\n\nРазвиваю [Krow](../projects/krow/) для нашей группы. Сейчас проверяю, как учёт прошлых мест меняет очередь за 16 практик. В эксперименте можно выбрать размер группы и сравнить два режима.\n\nПараллельно разбираю алгоритмы на C. В [Graph Lab](../projects/graph-lab/) показываю, чем отличается кратчайший путь от минимального остовного дерева."],
+    "en":["In progress","**December 2026 · ITMO**\n\nI’m building [Krow](../projects/krow/) for my group and testing how past positions affect a queue over 16 sessions. Pick a group size and compare the two modes.\n\nI’m also studying algorithms in C. [Graph Lab](../projects/graph-lab/) shows how shortest paths differ from a minimum spanning tree."]
+  },
+  {
+    "id":"timeline",
+    "ru":["Хронология","- **Сентябрь 2026** · Первый курс ИТМО, факультет технологий искусственного интеллекта.\n- **Ноябрь** · Бэкенд [ИИ-консультанта](../projects/energytool-consultant/) на Hack&Change. Команда из пяти человек, неделя на решение кейса.\n- **Ноябрь** · Запуск Kroshevsky Lab с двумя программами на C, собранными в WebAssembly.\n- **Декабрь** · Бот и мини-приложение Krow. Первая версия с записью, голосованием и переносами."],
+    "en":["Timeline","- **September 2026** · Started at ITMO’s Faculty of AI Technologies.\n- **November** · Built the backend of an [AI consultant](../projects/energytool-consultant/) at Hack&Change. Five teammates, one week.\n- **November** · Started Kroshevsky Lab with two C programs compiled to WebAssembly.\n- **December** · Krow bot and Mini App with sign-ups, voting and carryovers."]
+  },
+  {
+    "id":"tools",
+    "ru":["Инструменты","- **Рабочее место** · MacBook Pro с M4 Pro, macOS, VS Code и терминал.\n- **Код** · C для алгоритмов, Python для численных методов и бэкенда, JavaScript для Krow и сайта.\n- **Сервисы** · Node.js и SQLite в Krow, FastAPI и PostgreSQL в проекте хакатона.\n- **Сборка** · Git, Docker, GitHub Actions и GitHub Pages."],
+    "en":["Tools","- **Setup** · MacBook Pro with M4 Pro, macOS, VS Code and a terminal.\n- **Code** · C for algorithms, Python for numerical work and backend services, JavaScript for Krow and this site.\n- **Services** · Node.js and SQLite for Krow, FastAPI and PostgreSQL for the hackathon.\n- **Builds** · Git, Docker, GitHub Actions and GitHub Pages."]
+  },
+  {
+    "id":"changes",
+    "ru":["История сайта","- **27.12.2026** · [Шесть экспериментов](../experiments/), разбор поиска по документам, сравнение очередей и ссылки на настройки демо.\n- **26.12.2026** · Экраны Krow и формулы жеребьёвки.\n- **23.12.2026** · Карточка Krow и [разбор повторов в очереди](../journal/2026-12-23-krow/).\n- **30.11.2026** · [Как устроен этот сайт](../journal/2026-11-30-kak-ustroen-sait/)."],
+    "en":["Changelog","- **27 Dec 2026** · [Six experiments](../experiments/), document retrieval walkthrough, queue comparison and shareable demo settings.\n- **26 Dec 2026** · Krow screens and draw equations.\n- **23 Dec 2026** · Krow project and [repeat placements](../journal/2026-12-23-krow/).\n- **30 Nov 2026** · [How this site works](../journal/2026-11-30-kak-ustroen-sait/)."]
+  }
+]

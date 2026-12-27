@@ -87,7 +87,24 @@ export async function mount(box) {
 
   for (const control of box.querySelectorAll('[disabled]')) control.disabled = false;
   box.querySelector('[data-demo-msg]').hidden = true;
-  life.life_gliders();
+  const query = new URLSearchParams(location.search);
+  const pattern = query.get('cells');
+  if (pattern && pattern.length === W*H/4 && /^[a-f0-9]+$/.test(pattern)) {
+    life.life_clear();
+    [...pattern].forEach((hex,i)=>{
+      for(let b=0;b<4;b++)if(parseInt(hex,16)&(1<<b)){
+        const index=i*4+b;
+        life.life_set(index%W, Math.floor(index/W), 1);
+      }
+    });
+  } else life.life_gliders();
+  if(query.has('speed'))speed.value=query.get('speed');
+  box.settings=()=>{
+    const cells=new Uint8Array(life.memory.buffer,life.life_cells(),W*H);
+    let bits='';
+    for(let i=0;i<cells.length;i+=4)bits+=(cells[i]+2*cells[i+1]+4*cells[i+2]+8*cells[i+3]).toString(16);
+    return {cells:bits,speed:speed.value};
+  };
   draw();
-  if (!reduced.matches) setPlaying(true);       // при «уменьшить движение» демо ждёт кнопки «Пуск»
+  if (!pattern && !reduced.matches) setPlaying(true);       // при «уменьшить движение» демо ждёт кнопки «Пуск»
 }

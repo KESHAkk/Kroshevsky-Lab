@@ -46,7 +46,8 @@ is written into it explicitly and taken from `site_url`.
 /                         language redirect (previous choice, browser language or default)
 /ru/  /en/                home
 /ru/projects/             projects, filter and search
-/ru/projects/<folder>/    project page
+/ru/experiments/          experiments
+/ru/projects/<folder>/    project or experiment page
 /ru/journal/              journal, with feed.xml (RSS) next to it
 /ru/journal/<folder>/     post
 /ru/resume/               résumé
@@ -79,7 +80,7 @@ it is filled in automatically from the Pages settings, so you don't have to touc
 3. Run `python build.py`.
 
 `meta.json` fields: `title` and `summary` in both languages, `date` (`2026-11` or `2026-11-08`), `stack`, `tags`, `order` (position in the list),
-`links`, `demo` (`"life"`, `"sort"` or `null`), `preview` (card picture for a project without a demo, currently `"chat"`), `hue` (project colour). Tag labels live in `content/site.json` under `tags`.
+`links`, `demo` (`"life"`, `"sort"`, `"queue"`, `"chat"`, `"graph"`, `"hash"`, `"numerical"`, `"neural"`, `"memory"`, `"fractal"` or `null`), `preview` (card picture for a project without a demo, `"chat"` or `"queue"`), `hue` (project colour). Tag labels live in `content/site.json` under `tags`.
 
 ### Project colour
 
@@ -139,7 +140,7 @@ the logic of the C programs is checked with a regular compiler.
 
 ## What makes this site its own
 
-One idea for the whole site: everything is made of cells from the Game of Life, the first project on the list.
+One idea for the whole site: everything is made of cells from the Game of Life.
 
 - The background of the first screen is a real Game of Life field with wrapped edges. The rules are computed by `static/js/gl.js` and drawn by a WebGL shader.
   The cursor leaves live cells behind, a click on an empty spot launches a glider in one of the project colours, and a terminal command sends a wave across the field.
@@ -160,9 +161,17 @@ See `docs/SECURITY.md` (what can't be done on GitHub Pages) and the rest of this
 
 - Cells in the Life demo can be drawn only with a mouse or a finger. The buttons are keyboard accessible, the field itself is not.
 - The service worker works only over HTTPS or on `localhost`. When files are opened from disk there is no offline mode and module scripts don't load either: you need any web server.
-- There is one social preview image for the whole site, drawn without fonts: the title is set in bitmap letters.
+- Each project gets a dedicated Open Graph image with a bitmap title.
 - Search is simple: it matches substrings and doesn't handle word forms.
 - The home page field is computed in JavaScript, not WebAssembly: it needs a colour for every cell, while the C program stores only "alive or not". The demo on the project page runs C.
 - Smooth page transitions (`@view-transition`) work only in browsers that support them; elsewhere pages simply open.
 - Card pictures come alive on cursor hover or keyboard focus; on phones they stay still.
 - The Geist and Handjet typefaces are distributed under the SIL Open Font License 1.1; the license texts are next to the fonts in `static/fonts/`.
+
+## Experiments
+
+Edit the Now page in `content/now.json`. Setting `experiment: true` lists the card only in Experiments. Search, terminal commands and page navigation respect the section while keeping the existing page URL. Each `static/js/demo-<name>.js` loads on its own project page. Terminal commands include `labs`, `random` and `now`. Search and cat load article bodies from `data/<lang>-text.json` on demand.
+
+Run algorithm checks with `node tests/labs.mjs` (Node.js 24). Building the static site only requires Python. The JavaScript limits are 60,000 bytes uncompressed per page and 60,000 bytes compressed across all modules. The first-load budget excludes background offline caching.
+
+The MTS demo uses fictional documents, BM25 and a topic dictionary, without an external model or lead database. Shared sort links restore the input array and settings. Life links restore the grid. Custom visitor queries stay out of shared links.

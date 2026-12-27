@@ -6,7 +6,7 @@
 import html
 from dataclasses import dataclass
 
-from . import md
+from . import md, extras
 
 SIZE_MARK = "@@HTML_KB@@"          # сюда сборка подставляет вес готовой страницы
 SITE_KB, SITE_PAGES = "@@SITE_KB@@", "@@SITE_PAGES@@"   # а сюда вес и число страниц всего сайта
@@ -100,7 +100,7 @@ def ph(text):
 def terminal(c, dialog=False):
     t = c.t
     chips = "".join(f'<button type="button" class="chip" data-term-cmd="{e(cmd)}">{e(cmd)}</button>'
-                    for cmd in ("help", "ls", "open life-wasm", "neofetch", "life" if not dialog else "search wasm", "lang en" if c.lang == "ru" else "lang ru"))
+                    for cmd in ("help", "ls", "labs", "open life-wasm", "neofetch", "life" if not dialog else "search wasm", "lang en" if c.lang == "ru" else "lang ru"))
     close = f'<button type="button" class="term-x" data-palette-close>{e(t["term_close"])}</button>' if dialog else ""
     return f"""<section class="term" id="terminal" data-terminal data-src="{e(c.assets)}data/{c.lang}.json" data-root="{e(c.root)}" aria-label="{e(t['term'])}">
   <div class="term-bar"><span>{e(t['term'])}</span><span class="term-cwd" data-term-cwd>lab:~</span>{close}</div>
@@ -121,7 +121,7 @@ def terminal(c, dialog=False):
 def header(c, current):
     t = c.t
     other = "en" if c.lang == "ru" else "ru"
-    items = [("", t["nav_home"]), ("projects/", t["nav_projects"]), ("journal/", t["nav_journal"]), ("resume/", t["nav_resume"])]
+    items = [("", t["nav_home"]), ("projects/", t["nav_projects"]), ("experiments/", t["experiments"]), ("journal/", t["nav_journal"]), ("now/", t["now"]), ("resume/", t["nav_resume"])]
     nav = ""
     for p, label in items:
         cur = ' aria-current="page"' if p == current else ""
@@ -162,6 +162,7 @@ def footer(c):
 def layout(c, *, title, description, main, page, current, og_type="website", wasm=False, palette=True):
     """Каркас страницы. palette=False у главной: там терминал стоит прямо на странице."""
     t, site = c.t, c.site
+    og = "og/" + c.path.split("/")[1] + ".png" if page == "project" else "og.png"
     full_title = site["name"] if not title else f"{title} · {site['name']}"
     alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="{e(c.url(lang=l))}">' for l in site["langs"])
     alternates += f'<link rel="alternate" hreflang="x-default" href="{e(c.url(lang=site["default_lang"]))}">'
@@ -186,10 +187,10 @@ def layout(c, *, title, description, main, page, current, og_type="website", was
 <meta property="og:url" content="{e(c.url())}">
 <meta property="og:locale" content="{'ru_RU' if c.lang == 'ru' else 'en_US'}">
 <meta property="og:locale:alternate" content="{'en_US' if c.lang == 'ru' else 'ru_RU'}">
-<meta property="og:image" content="{e(site['site_url'].rstrip('/'))}/assets/og.png">
+<meta property="og:image" content="{e(site['site_url'].rstrip('/'))}/assets/{e(og)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{e(site['name'])}">
+<meta property="og:image:alt" content="{e(full_title)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="{e(site['name'])}: {e(t['journal'])}" href="{e(c.href(f'{c.lang}/journal/feed.xml'))}">
 <link rel="icon" href="{e(c.root)}assets/favicon.svg" type="image/svg+xml">
@@ -224,27 +225,36 @@ def badge(c, project):
 
 
 PREVIEW = {
+    **extras.previews(),
+    "queue": '<svg class="pv" viewBox="0 0 180 60" preserveAspectRatio="xMinYMid meet" aria-hidden="true">' + "".join(
+        f'<path class="{cls}" d="M{x+6} 1h8v8h-8zM{x} 15h20v20h-6v20h-8V35h-6z"/>'
+        for x, cls in zip(range(0, 180, 40), ("pv-cur", "pv-on", "pv-on", "pv-dim", "pv-dim"))) + "</svg>",
     "life": '<svg class="pv" viewBox="0 0 180 60" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g class="pv-on">' + "".join(
         f'<rect x="{x * 10 + 1}" y="{y * 10 + 1}" width="8" height="8"/>' for x, y in
         [(1, 0), (2, 1), (0, 2), (1, 2), (2, 2), (6, 1), (7, 1), (6, 2), (7, 2), (10, 3), (11, 3), (12, 3), (15, 0), (16, 1), (14, 2), (15, 2), (16, 2), (5, 4), (6, 5), (4, 5), (7, 4), (5, 5)]) + "</g></svg>",
     # переписка из клеток: вопрос клиента справа, ответ консультанта слева, три точки «печатает»
     "chat": '<svg class="pv" viewBox="0 0 180 60" preserveAspectRatio="xMinYMid meet" aria-hidden="true">' + "".join(
-        f'<rect class="{cls}" x="{x * 10 + 1}" y="{y * 10 + 1}" width="8" height="8"/>' for cls, y, xs in
+        f'<path class="{cls}" d="' + "".join(f"M{x * 10 + 1} {y * 10 + 1}h8v8h-8z" for x in xs) + '"/>'
+        for cls, y, xs in
         [("pv-dim", 0, range(9, 18)), ("pv-dim", 1, range(13, 18)), ("pv-on", 2, range(0, 12)), ("pv-on", 3, range(0, 9)),
-         ("pv-on", 4, range(0, 5)), ("pv-cur", 5, (0, 2, 4))] for x in xs) + "</svg>",
+         ("pv-on", 4, range(0, 5)), ("pv-cur", 5, (0, 2, 4))]) + "</svg>",
     "sort": '<svg class="pv" viewBox="0 0 180 60" preserveAspectRatio="xMinYMid meet" aria-hidden="true">' + "".join(
         f'<rect class="{"pv-on" if i < 7 else "pv-cur" if i == 7 else "pv-dim"}" x="{i * 10 + 1}" y="{60 - v * 3}" width="8" height="{v * 3}"/>'
         for i, v in enumerate([3, 5, 6, 8, 9, 11, 12, 17, 7, 14, 4, 16, 10, 18, 13, 15, 2, 19])) + "</svg>",
 }
 
 
-def project_card(c, p, big=False, heading="h3"):
+def project_card(c, p, big=False, heading="h3", searchable=False):
     title = c.tr(p["title"])
     # картинка берётся по демо проекта или по полю preview; под курсором оживают только картинки демо
     preview = PREVIEW.get(p.get("demo") or p.get("preview") or "", "") if big else ""
-    if preview and p.get("demo"):
+    if preview and p.get("demo") in ("life", "sort", "chat", "queue"):
         preview = preview.replace('class="pv"', f'class="pv" data-pv="{p["demo"]}"')
-    return f"""<article class="card hue-{p['slug']}{' card-big' if big and preview else ''}" data-tags="{e(' '.join(p['tags']))}" data-text="{e((title + ' ' + c.tr(p['summary']) + ' ' + ' '.join(p['stack'])).lower())}">
+    filters = ""
+    if searchable:
+        text = " ".join([title, c.tr(p["summary"]), *p["stack"]]).lower()
+        filters = f' data-tags="{e(" ".join(p["tags"]))}" data-text="{e(text)}"'
+    return f"""<article class="card hue-{p['slug']}{' card-big' if big and preview else ''}"{filters}>
   <div class="card-top"><{heading} class="card-title"><a href="{e(c.page('projects/' + p['slug'] + '/'))}">{ph(title)}</a></{heading}>{badge(c, p)}</div>
   {preview}
   <p class="card-text">{ph(c.tr(p['summary']))}</p>
@@ -272,10 +282,10 @@ def crumbs(c, items):
     return f'<nav class="crumbs" aria-label="lab">{sep.join(parts)}</nav>'
 
 
-def pager(c, base, prev_item, next_item, back_label, title_of):
+def pager(c, base, prev_item, next_item, back_label, title_of, *, index=None):
     cell = lambda item, label, cls: (f'<a class="pager-{cls}" href="{e(c.page(base + item["slug"] + "/"))}"><span>{e(label)}</span>{ph(title_of(item))}</a>'
                                      if item else "<span></span>")
-    return f"""<nav class="pager" aria-label="{e(back_label)}">{cell(prev_item, c.t['prev'], 'prev')}<a class="pager-all" href="{e(c.page(base))}">{e(back_label)}</a>{cell(next_item, c.t['next'], 'next')}</nav>"""
+    return f"""<nav class="pager" aria-label="{e(back_label)}">{cell(prev_item, c.t['prev'], 'prev')}<a class="pager-all" href="{e(c.page(index or base))}">{e(back_label)}</a>{cell(next_item, c.t['next'], 'next')}</nav>"""
 
 
 def cmd_label(c, command):
@@ -326,7 +336,7 @@ def projects_index(c, projects):
     used = [tag for tag in c.site["tags"] if any(tag in p["tags"] for p in projects)]
     tags = f'<button type="button" class="chip" data-tag="" aria-pressed="true">{e(t["filter_all"])}</button>' + "".join(
         f'<button type="button" class="chip" data-tag="{e(tag)}" aria-pressed="false">{e(c.tr(c.site["tags"][tag]))}</button>' for tag in used)
-    cards = "".join(f"<li>{project_card(c, p, big=True, heading='h2')}</li>" for p in projects)
+    cards = "".join(f"<li>{project_card(c, p, big=True, heading='h2', searchable=True)}</li>" for p in projects)
     main = f"""<div class="wrap page">
   {crumbs(c, [('projects/', t['projects'])])}
   <h1>{e(t['projects'])}</h1>
@@ -344,13 +354,34 @@ def projects_index(c, projects):
 
 def demo_block(c, name):
     t = c.t
+    if name in extras.ICONS or name == "chat":
+        return extras.block(c, name)
+    if name == "queue":
+        ru = c.lang == "ru"
+        names = "АБВГДЕ" if ru else "ABCDEF"
+        rows = "".join(f'<div data-place><b>{i}</b><svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="0" height="1"/></svg><span>—</span></div>' for i in range(1, 7))
+        return f"""<section id="demo" class="demo" data-demo="queue" data-queue="{names}" aria-labelledby="h-demo">
+  <h2 id="h-demo">{'Какое место достанется А?' if ru else 'Where will A land?'}</h2>
+  <p>{'Шесть студентов разыгрывают шесть мест. Меняй бонус А и следи за тем, как часто ему выпадает каждое место. У остальных вес всегда равен 1.' if ru else 'Six students draw six places. Change A’s bonus to see how often A gets each place. Everyone else has weight 1.'}</p>
+  <div class="demo-ctl">
+    <label class="field">{'Бонус А' if ru else 'Bonus for A'}<select disabled><option value="1">×1</option><option value="2" selected>×2</option><option value="3">×3</option></select></label>
+    <button type="button" class="btn" value="1" disabled>{'Одна жеребьёвка' if ru else 'Draw once'}</button>
+    <button type="button" class="btn btn-main" value="10000" disabled>{'10 000 жеребьёвок' if ru else 'Run 10,000 draws'}</button>
+  </div>
+  <dl class="demo-read" aria-live="polite">
+    <div><dt>{'Шанс А на первое место' if ru else 'Chance of A going first'}</dt><dd data-odds>—</dd></div>
+    <div><dt>{'Последняя очередь' if ru else 'Last draw'}</dt><dd data-order>—</dd></div>
+  </dl>
+  <div><p class="demo-msg">{'Место А · число жеребьёвок' if ru else 'A’s position · draws'} <strong data-count>—</strong></p>{rows}</div>
+  <p class="demo-msg" data-demo-msg data-failed="{e(t['demo_failed'])}">{'Для симуляции нужен JavaScript.' if ru else 'Enable JavaScript to simulate the draw.'}</p>
+</section>"""
     head = f'<h2 id="h-demo">{e(t["live_demo"])}</h2>'
     msg = f'<p class="demo-msg" data-demo-msg data-failed="{e(t["demo_failed"])}">{e(t["demo_loading"])}</p><noscript><p class="demo-msg">{e(t["demo_nojs"])}</p></noscript>'
     common = f"""<button type="button" class="btn btn-main" data-act="toggle" data-play="{e(t['demo_play'])}" data-pause="{e(t['demo_pause'])}" disabled>{e(t['demo_play'])}</button>
       <button type="button" class="btn" data-act="step" disabled>{e(t['demo_step'])}</button>"""
     speed = f'<label class="field field-range"><span>{e(t["demo_speed"])}</span><input type="range" min="1" max="60" value="{{v}}" data-speed disabled></label>'
     if name == "life":
-        return f"""<section class="demo" data-demo="life" data-wasm="{e(c.assets)}wasm/life.wasm" aria-labelledby="h-demo">
+        return f"""<section id="demo" class="demo" data-demo="life" data-wasm="{e(c.assets)}wasm/life.wasm" aria-labelledby="h-demo">
   {head}
   <canvas class="demo-canvas demo-life" width="640" height="400" role="img" aria-label="{e(t['life_canvas'])}"></canvas>
   <div class="demo-ctl">
@@ -365,7 +396,7 @@ def demo_block(c, name):
   {msg}
 </section>"""
     algos = "".join(f'<option value="{i}">{e(t["algo_" + key])}</option>' for i, key in enumerate(("bubble", "insertion", "selection", "shell", "quick")))
-    return f"""<section class="demo" data-demo="sort" data-wasm="{e(c.assets)}wasm/sort.wasm" data-names="{e('|'.join(t['algo_' + k] for k in ('bubble', 'insertion', 'selection', 'shell', 'quick')))}" aria-labelledby="h-demo">
+    return f"""<section id="demo" class="demo" data-demo="sort" data-wasm="{e(c.assets)}wasm/sort.wasm" data-names="{e('|'.join(t['algo_' + k] for k in ('bubble', 'insertion', 'selection', 'shell', 'quick')))}" aria-labelledby="h-demo">
   {head}
   <canvas class="demo-canvas demo-sort" width="640" height="300" role="img" aria-label="{e(t['sort_canvas'])}"></canvas>
   <div class="demo-ctl">
@@ -382,12 +413,58 @@ def demo_block(c, name):
 </section>"""
 
 
+def queue_figures(c, body):
+    ru = c.lang == "ru"
+    names = "ААБВГДЕ" if ru else "AABCDEF"
+    tickets = "".join(f"<span>{letter}</span>" for letter in names)
+    probability = f"""<figure class="formula">
+      <div class="tickets" aria-hidden="true">{tickets}</div>
+      <math display="block"><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>=</mo>
+        <mfrac><mn>2</mn><mrow><mn>2</mn><mo>+</mo><mn>5</mn></mrow></mfrac>
+        <mo>=</mo><mfrac><mn>2</mn><mn>7</mn></mfrac><mo>≈</mo><mn>{'28,6' if ru else '28.6'}</mn><mo>%</mo></math>
+      <figcaption>{'Первое место · два билета А из семи' if ru else 'First place · A holds two of seven tickets'}</figcaption>
+    </figure>"""
+    waiting = f"""<figure class="formula">
+      <math display="block"><mi>T</mi><mo>=</mo><mfrac>
+        <mrow><mo>−</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>u</mi><mo>)</mo></mrow><mi>w</mi></mfrac></math>
+      <figcaption>{'При u = 0,5 удвоение веса сокращает время вдвое' if ru else 'At u = 0.5, doubling the weight halves the waiting time'}</figcaption>
+      <div class="times"><span>×1</span><i></i><span>{'0,693' if ru else '0.693'}</span>
+      <span>×2</span><i></i><span>{'0,347' if ru else '0.347'}</span></div>
+    </figure>"""
+    for key, figure in (("probability", probability), ("waiting", waiting)):
+        body = body.replace(f'<pre tabindex="0" data-lang="figure"><code>{key}</code></pre>', figure)
+    return body.replace('<h2 id="что-изменилось-за-1-000-семестров">', '<h2 id="results">').replace('<h2 id="results-from-1-000-semesters">', '<h2 id="results">')
+
+
+def queue_screens(c):
+    ru = c.lang == "ru"
+    captions = [
+        ("schedule", "Расписание и запись на защиту" if ru else "Schedule and lab sign-up"),
+        ("queue", "Место в очереди после жеребьёвки" if ru else "Queue position after the draw"),
+    ]
+    figures = ""
+    for name, caption in captions:
+        url = f"{e(c.assets)}krow/{name}.webp"
+        figures += f"""<figure><a href="{url}"><img src="{url}" width="780" height="1492" alt="{caption}"></a>
+          <figcaption>{caption}</figcaption></figure>"""
+    return f"""<section class="screens"><h2>{'Krow в Telegram' if ru else 'Krow in Telegram'}</h2>
+      <p class="demo-msg">{'Экраны мини-приложения с тестовыми данными' if ru else 'Mini App screens with sample data'}</p>
+      <div>{figures}</div></section>"""
+
+
 def project_page(c, p, prev_item, next_item):
     t = c.t
+    section = "experiments" if p.get("experiment") else "projects"
+    index = section + "/"
     title = c.tr(p["title"])
     links = "".join(f"<li>{e(c.tr(x['label']))}: {text_or_link(c.tr(x['text']), x['url'])}</li>" for x in p.get("links", []))
+    body = p['html'][c.lang]
+    screens = ""
+    if p.get("demo") == "queue":
+        body = queue_figures(c, body)
+        screens = queue_screens(c)
     main = f"""<article class="wrap page hue-{p['slug']}">
-  {crumbs(c, [('projects/', t['projects']), ('', p['slug'])])}
+  {crumbs(c, [(index, t[section]), ('', p['slug'])])}
   <div class="page-head"><h1>{ph(title)}</h1>{badge(c, p)}</div>
   <p class="lead">{ph(c.tr(p['summary']))}</p>
   <dl class="facts-dl">
@@ -395,12 +472,15 @@ def project_page(c, p, prev_item, next_item):
     <div><dt>{e(t['stack'])}</dt><dd>{e(', '.join(p['stack']))}</dd></div>
     <div><dt>{e(t['tags'])}</dt><dd><ul class="tags">{tag_list(c, p['tags'])}</ul></dd></div>
   </dl>
+  {('<nav class="flow" aria-label="Krow"><a href="#demo">Демо</a><a href="#arch">Архитектура</a><a href="#comparison">Сравнение за семестр</a><a href="#results">Результаты</a></nav>' if c.lang == 'ru' else '<nav class="flow" aria-label="Krow"><a href="#demo">Demo</a><a href="#arch">Architecture</a><a href="#comparison">Semester comparison</a><a href="#results">Results</a></nav>') if screens else ""}
+  {screens}
   {demo_block(c, p['demo']) if p.get('demo') else ''}
-  <div class="prose">{p['html'][c.lang]}</div>
+  {extras.architecture(c) if p.get("demo") == "queue" else ""}
+  <div class="prose">{body}</div>
   {f'<h2>{e(t["links"])}</h2><ul class="plain">{links}</ul>' if links else ''}
-  {pager(c, 'projects/', prev_item, next_item, t['back_projects'], lambda x: c.tr(x['title']))}
+  {pager(c, 'projects/', prev_item, next_item, t['back_' + section], lambda x: c.tr(x['title']), index=index)}
 </article>"""
-    return layout(c, title=title, description=c.tr(p["summary"]), main=main, page="project", current="projects/", og_type="article", wasm=bool(p.get("demo")))
+    return layout(c, title=title, description=c.tr(p["summary"]), main=main, page="project", current=index, og_type="article", wasm=p.get("demo") in ("life", "sort"))
 
 
 def journal_index(c, posts):
@@ -427,6 +507,22 @@ def post_page(c, post, prev_item, next_item):
   {pager(c, 'journal/', prev_item, next_item, t['back_journal'], lambda x: x['meta'][c.lang]['title'])}
 </article>"""
     return layout(c, title=m["title"], description=m["summary"], main=main, page="post", current="journal/", og_type="article")
+
+
+def more(c, experiments, now):
+    key = c.path.rstrip("/")
+    title = c.t[key]
+    if key == "experiments":
+        lead = "Меняй параметры, проверяй гипотезы и делись ссылкой на опыт." if c.lang == "ru" else "Change the inputs, test a hypothesis and share the experiment."
+        cards = "".join(f"<li>{project_card(c, p, big=True, heading='h2')}</li>" for p in experiments)
+        body = f'<p class="lead">{lead}</p><ul class="cards cards-list">{cards}</ul>'
+    else:
+        lead = "Учёба, проекты и рабочие инструменты" if c.lang == "ru" else "Studies, projects and tools"
+        nav = "".join(f'<a href="#{slug}">{e(label)}</a>' for slug, label, _ in now)
+        body = f'<nav class="flow" aria-label="{e(title)}">{nav}</nav>' + "".join(
+            f'<section class="prose"><h2 id="{slug}">{e(label)}</h2>{md.render(body)}</section>' for slug,label,body in now)
+    main = f'<div class="wrap page">{crumbs(c, [(c.path, title)])}<h1>{e(title)}</h1>{body}</div>'
+    return layout(c,title=title,description=lead,main=main,page=key,current=c.path)
 
 
 def resume_body(c, resume, projects):

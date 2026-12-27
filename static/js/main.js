@@ -103,7 +103,13 @@ if (previews.length && !reduced.matches) import('./pv.js').then((m) => previews.
 const filter = document.querySelector('[data-filter]');
 if (filter) import('./projects.js').then((m) => m.mount(filter));
 for (const demo of document.querySelectorAll('[data-demo]')) {
-  import(`./demo-${demo.dataset.demo}.js`).then((m) => m.mount(demo)).catch((err) => {
+  demo.id = 'demo';
+  Promise.all([import(`./demo-${demo.dataset.demo}.js`),import('./lab.js')]).then(async ([m,lib]) => {
+    await m.mount(demo);
+    demo.querySelector('[data-demo-msg]').hidden = true;
+    lib.tools(demo);
+    if (['#comparison','#arch','#demo'].includes(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }).catch((err) => {
     console.error(err);
     const msg = demo.querySelector('[data-demo-msg]');
     if (msg) msg.textContent = msg.dataset.failed;
@@ -116,4 +122,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   if (swState) swState.textContent = swState.dataset.wait;
   navigator.serviceWorker.register(`${root.dataset.root}sw.js`).catch(() => { if (swState) swState.textContent = swState.dataset.none; });
   navigator.serviceWorker.ready.then(() => { if (swState) swState.textContent = swState.dataset.ready; });
+}
+
+if (root.dataset.page === 'post') {
+  const progress=document.createElement('progress');
+  progress.className='reading';
+  progress.setAttribute('aria-label',root.lang==='ru'?'Прогресс чтения':'Reading progress');
+  document.body.append(progress);
+  const update=()=>{
+    const rect=document.querySelector('.prose').getBoundingClientRect();
+    const distance=rect.height-innerHeight;
+    progress.value=distance>0 ? Math.min(1,Math.max(0,-rect.top/distance)) : Number(rect.bottom<=innerHeight);
+  };
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  update();
 }

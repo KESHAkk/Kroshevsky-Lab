@@ -28,7 +28,7 @@
 .cards-list { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .cards-list > li:last-child:nth-child(odd) { grid-column: 1 / -1 }
 .card { display: grid; gap: 12px; align-content: start; min-width: 0; padding: 18px 20px 20px; background: var(--bg) }
-.card-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px }
+.card-top { display: grid; justify-items: start; gap: 5px }
 .card-title { font-size: 17px }
 .card-title a { text-decoration: none }
 .card-title a:hover { text-decoration: underline }

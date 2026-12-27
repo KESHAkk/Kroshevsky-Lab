@@ -1,0 +1,26 @@
+{
+  "title": {
+    "ru": "Memory Lab",
+    "en": "Memory Lab"
+  },
+  "summary": {
+    "ru": "Стек, куча и указатели в C. Проследи за адресами при выделении памяти, копировании указателя и вызове free.",
+    "en": "Trace stack variables, heap allocations and pointers through a short C program with malloc and free."
+  },
+  "stack": [
+    "JavaScript",
+    "C"
+  ],
+  "tags": [
+    "javascript",
+    "c",
+    "simulation",
+    "demo"
+  ],
+  "order": 20,
+  "date": "2026-12",
+  "hue": 95,
+  "demo": "memory",
+  "experiment": true,
+  "links": []
+}

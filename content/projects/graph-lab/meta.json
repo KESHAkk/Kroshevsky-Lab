@@ -1,0 +1,25 @@
+{
+  "title": {
+    "ru": "Graph Lab",
+    "en": "Graph Lab"
+  },
+  "summary": {
+    "ru": "Один граф, три алгоритма. Измени рёбра и пройди по шагам Крускала, Дейкстру и Беллмана — Форда.",
+    "en": "One graph, three algorithms. Edit the edges and step through Kruskal, Dijkstra and Bellman–Ford."
+  },
+  "stack": [
+    "JavaScript",
+    "SVG"
+  ],
+  "tags": [
+    "javascript",
+    "algorithms",
+    "demo"
+  ],
+  "order": 15,
+  "date": "2026-12",
+  "hue": 172,
+  "demo": "graph",
+  "experiment": true,
+  "links": []
+}

@@ -1,0 +1,26 @@
+{
+  "title": {
+    "ru": "Neural Lab",
+    "en": "Neural Lab"
+  },
+  "summary": {
+    "ru": "Четыре точки XOR и маленькая нейросеть. Наблюдай, как во время обучения меняется граница между классами.",
+    "en": "Four XOR points and a tiny neural network. Watch its decision boundary change as it learns."
+  },
+  "stack": [
+    "JavaScript",
+    "Canvas"
+  ],
+  "tags": [
+    "javascript",
+    "simulation",
+    "ai",
+    "demo"
+  ],
+  "order": 18,
+  "date": "2026-12",
+  "hue": 302,
+  "demo": "neural",
+  "experiment": true,
+  "links": []
+}

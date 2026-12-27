@@ -3,7 +3,7 @@
 import { load, save } from './store.js';
 import { getTheme, setTheme } from './theme.js';
 
-const COMMANDS = ['help', 'ls', 'cd', 'pwd', 'cat', 'open', 'search', 'theme', 'lang', 'history', 'neofetch', 'life', 'clear'];
+const COMMANDS = ['help', 'ls', 'cd', 'pwd', 'cat', 'open', 'search', 'theme', 'lang', 'history', 'neofetch', 'life', 'now', 'labs', 'random', 'clear'];
 const THEMES = ['light', 'dark', 'auto'];
 const HISTORY_LIMIT = 50;
 
@@ -111,7 +111,7 @@ export class Terminal {
       }
     };
     walk(this.data.tree);
-    return matches.length === 1 ? matches[0] : null;
+    return matches.length && matches.every(n=>n.u===matches[0].u) ? matches[0] : null;
   }
 
   prompt() {
@@ -136,7 +136,12 @@ export class Terminal {
     save('term-history', JSON.stringify(this.history), true);
     const [name, ...args] = text.split(/\s+/);
     const command = this[`cmd_${name}`];
-    if (COMMANDS.includes(name) && command) command.call(this, args);
+    if(name==='krow') {
+      this.print('  ◢◣  KROW  ·  2/7 ≈ 28.57%');
+      this.print('').append(this.linkTo(this.findAnywhere('krow'),'→ Krow'));
+    }
+    else if(name==='42') this.print('01001011 01010010 01001111 01010111   ·   try: krow');
+    else if (COMMANDS.includes(name) && command) command.call(this, args);
     else { this.print(`${this.s.term_unknown} ${name}`, 'err'); this.print(this.s.term_try_help, 'dim'); }
     this.cwdLabel.textContent = this.prompt();
     document.dispatchEvent(new CustomEvent('lab:command'));
@@ -147,6 +152,15 @@ export class Terminal {
     for (const name of COMMANDS) this.print(`${name.padEnd(9)} ${this.s[`term_cmd_${name}`]}`);
   }
 
+  cmd_now() { location.href=this.href(this.data.lang+'/now/'); }
+  cmd_labs() {
+    for(const lab of this.data.docs.filter(d=>d.experiment)) this.print('').append(this.linkTo(lab,lab.title));
+    this.out.scrollTop=this.out.scrollHeight;
+  }
+  cmd_random() {
+    const labs=this.data.docs.filter(d=>d.experiment);
+    if(labs.length) location.href=this.href(labs[Math.floor(Math.random()*labs.length)].u);
+  }
   cmd_pwd() {
     this.print(`~${this.cwd.length ? '/' + this.cwd.join('/') : ''}`);
   }
@@ -183,11 +197,28 @@ export class Terminal {
     this.cwd = hit.parts.map((name, i) => this.nodeAt(hit.parts.slice(0, i + 1)).n);
   }
 
-  cmd_cat(args) {
+  async loadText() {
+    if (!this.loading) {
+      this.loading = fetch(this.box.dataset.src.replace(/\.json$/, '-text.json')).then(async res => {
+        if (!res.ok) throw Error(res.status);
+        const bodies = await res.json();
+        for (const doc of this.data.docs) doc.text ??= bodies[doc.u] || '';
+        return true;
+      }).catch(() => {
+        this.loading = null;
+        this.print(this.out.dataset.failed, 'err');
+        return false;
+      });
+    }
+    return this.loading;
+  }
+  async cmd_cat(args) {
     if (!args[0]) return this.print(`${this.s.term_need_arg} cat about.md`, 'err');
     const hit = this.find(args[0]);
     if (!hit) return this.print(`${this.s.term_no_path} ${args[0]}`, 'err');
-    if (hit.node.t) this.print(hit.node.t);
+    if (!hit.node.t && !await this.loadText()) return;
+    const text = hit.node.t || this.data.docs.find(doc => doc.u === hit.node.u)?.text;
+    if (text) this.print(text);
     if (hit.node.k === 'd' && (hit.node.c || []).length) { this.print(this.s.term_is_dir, 'dim'); this.list(hit.node); }
     const more = el('p', 'dim');
     more.append(this.linkTo(hit.node, `open ${hit.node.n}`));
@@ -203,7 +234,8 @@ export class Terminal {
     location.href = this.href(node.u);
   }
 
-  cmd_search(args) {
+  async cmd_search(args) {
+    if (!await this.loadText()) return;
     const words = args.join(' ').toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return this.print(`${this.s.term_need_arg} search wasm`, 'err');
     const scored = [];

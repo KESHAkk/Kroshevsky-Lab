@@ -4,6 +4,7 @@
 Нужна только стандартная библиотека Python.
 """
 import json
+import gzip
 import pathlib
 import re
 import shutil
@@ -115,6 +116,54 @@ class TestBuild(Built):
         for name in ("sitemap.xml", "robots.txt", "sw.js", ".nojekyll", "assets/og.png", "assets/favicon.svg"):
             self.assertTrue((self.dist / name).exists(), name)
 
+    def test_labs_and_project_images(self):
+        images = set()
+        for lang in self.info["langs"]:
+            listing = self.html[f"{lang}/experiments/index.html"]
+            self.assertIn(f"{lang}/now/index.html", self.html)
+            for slug in ("graph", "hash", "memory", "numerical", "neural", "fractal"):
+                self.assertIn(f"/projects/{slug}-lab/", listing)
+            for path, doc in self.docs.items():
+                if not path.startswith(lang + "/projects/") or path.count("/") != 3:
+                    continue
+                name = path.split("/")[2]
+                demos = [a["data-demo"] for _, a in doc.tags if "data-demo" in a]
+                for demo in demos:
+                    self.assertTrue((self.assets / "js" / f"demo-{demo}.js").is_file())
+                    self.assertIn("demo", doc.ids)
+                image = next(a["content"] for a in doc.all("meta") if a.get("property") == "og:image")
+                self.assertTrue(image.endswith(f"/assets/og/{name}.png"))
+                picture = (self.dist / "assets" / "og" / f"{name}.png").read_bytes()
+                self.assertEqual(picture[:8], bytes.fromhex("89504e470d0a1a0a"))
+                images.add(picture)
+        self.assertEqual(len(images), len(list((ROOT / "content/projects").glob("*/meta.json"))))
+
+    def test_separate_projects_and_experiments(self):
+        for lang in self.info["langs"]:
+            data = json.loads((self.assets / "data" / f"{lang}.json").read_text(encoding="utf-8"))
+            tree = {node["n"]: node for node in data["tree"]["c"]}
+            for section in ("projects", "experiments"):
+                folder = tree[section]
+                items = {item["u"] for item in folder["c"]}
+                cards = {a["href"].removeprefix("../../") for a in self.docs[folder["u"] + "index.html"].all("a")
+                         if a["href"].startswith(f"../../{lang}/projects/") and a["href"].count("/") == 5}
+                self.assertEqual(cards, items)
+                self.assertEqual(items, {doc["u"] for doc in data["docs"] if "experiment" in doc and doc["kind"] == folder["h"]})
+                for url in items:
+                    links = self.docs[url + "index.html"].all("a")
+                    pager = {a.get("class"): a["href"].removeprefix("../../../") for a in links if a.get("class", "").startswith("pager-")}
+                    self.assertEqual(pager.pop("pager-all"), folder["u"])
+                    self.assertTrue(set(pager.values()) <= items)
+            self.assertTrue({p["u"] for p in tree["projects"]["c"]}.isdisjoint(p["u"] for p in tree["experiments"]["c"]))
+
+    def test_lazy_search_has_all_bodies(self):
+        for lang in self.info["langs"]:
+            data = json.loads((self.assets / "data" / f"{lang}.json").read_text(encoding="utf-8"))
+            bodies = json.loads((self.assets / "data" / f"{lang}-text.json").read_text(encoding="utf-8"))
+            for doc in data["docs"]:
+                self.assertTrue(doc.get("text") or bodies.get(doc["u"]), doc["u"])
+            self.assertIn("SQLite", bodies[f"{lang}/now/"])
+
     def test_build_is_stable(self):
         """Вторая сборка тех же данных даёт ту же версию ассетов: хеш зависит только от содержимого."""
         again = site.build(out=self.tmp / "dist2", quiet=True)
@@ -161,6 +210,7 @@ class TestLinks(Built):
                     if not url or tag == "base" or url.startswith(("http://", "https://", "mailto:")):
                         continue
                     target, fragment = urldefrag(url)
+                    target = urlparse(target).path
                     if path == "404.html" and not target.startswith("/"):
                         resolved = pathlib.PurePosixPath(target)        # на 404 ссылки считаются от <base>, то есть от корня сайта
                     else:
@@ -209,7 +259,7 @@ class TestLinks(Built):
             self.assertIn(f"{lang}/projects/life-wasm/", urls)
             self.assertEqual(len(urls), len(data["docs"]))
             names = [c["n"] for c in data["tree"]["c"]]
-            self.assertEqual(names, ["about.md", "projects", "journal", "resume.md"])
+            self.assertEqual(names, ["about.md", "projects", "journal", "experiments", "now.md", "resume.md"])
 
             def walk(node):
                 self.assertTrue((self.dist / node["u"] / "index.html").exists(), node["u"])
@@ -306,7 +356,7 @@ class TestSecurity(Built):
             self.assertNotIn("'unsafe-eval'", csp[0], path)
             self.assertNotIn("*", csp[0], path)
             self.assertNotIn("data:", csp[0], path)
-            has_demo = any("data-demo" in a for _, a in doc.tags)
+            has_demo = any(a.get("data-demo") in ("sort", "life") for _, a in doc.tags)
             self.assertEqual("'wasm-unsafe-eval'" in policy["script-src"], has_demo, f"{path}: wasm разрешён только на страницах с демо")
             # политика должна стоять раньше любых ресурсов
             first_resource = min(i for i, (t, a) in enumerate(doc.tags) if t in ("script", "link") and (a.get("src") or a.get("rel") == "stylesheet"))
@@ -509,14 +559,22 @@ class TestBudget(Built):
         for path, text in self.html.items():
             self.assertLessEqual(len(text.encode("utf-8")), BUDGET["html"], f"{path}: HTML тяжелее бюджета")
         css = (self.assets / "css" / "site.css").stat().st_size
-        js = sum(p.stat().st_size for p in self.assets.glob("js/*.js"))
+        # Демо подгружаются отдельно. Считаем все общие зависимости и самый тяжёлый маршрут.
+        sizes = {p.name: p.stat().st_size for p in self.assets.glob("js/*.js")}
+        demo_sizes = [size + (sizes["semester.js"] if name == "demo-queue.js" else 0)
+                      for name, size in sizes.items() if name.startswith("demo-")]
+        common = sum(size for name,size in sizes.items() if not name.startswith("demo-") and name != "semester.js")
+        js = common + max(demo_sizes)
+        compressed = sum(len(gzip.compress(p.read_bytes())) for p in self.assets.glob("js/*.js"))
+        self.assertLessEqual(compressed, BUDGET["js_total"])
         fonts = sum(p.stat().st_size for p in (self.dist / "assets" / "fonts").glob("*.woff2"))
         self.assertLessEqual(css, BUDGET["css"])
         self.assertLessEqual(js, BUDGET["js_total"])
         self.assertLessEqual(fonts, BUDGET["fonts"])
         for wasm in self.assets.glob("wasm/*.wasm"):
             self.assertLessEqual(wasm.stat().st_size, BUDGET["wasm"], wasm.name)
-        # первый визит на главную: страница, стили, все скрипты, данные терминала и все шрифты
+        # Главная, стили, загружаемые модули, данные терминала и все шрифты до фоновой офлайн-загрузки.
+        js = sum(sizes[name + ".js"] for name in ("main","theme-init","theme","terminal","store","gl","pv","cells"))
         home = len(self.html["ru/index.html"].encode("utf-8")) + css + js + fonts + (self.assets / "data" / "ru.json").stat().st_size
         self.assertLessEqual(home, BUDGET["first_load"], f"первый визит: {home} байт")
 

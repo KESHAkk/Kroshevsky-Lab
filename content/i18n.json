@@ -59,7 +59,7 @@
     "demo": "демо",
     "live_demo": "Живое демо",
     "placeholder": "заглушка",
-    "projects_lead": "Четыре демонстрационных проекта. Два из них запускаются прямо на странице.",
+    "projects_lead": "Приложения и интерактивные модели. Выбери тему или найди проект по технологии.",
     "filter_search": "Поиск по проектам",
     "filter_tags": "Фильтр по тегам",
     "filter_all": "Все",
@@ -73,6 +73,7 @@
     "prev": "Назад",
     "next": "Дальше",
     "back_projects": "Все проекты",
+    "back_experiments": "Все эксперименты",
     "back_journal": "Все записи",
     "journal_lead": "Заметки о том, что получилось и что нет.",
     "rss": "RSS",
@@ -122,7 +123,7 @@
     "redirect": "Переход на сайт…",
     "hero_hint": "Поле за текстом живёт по правилам игры «Жизнь». Проведите по нему курсором или нажмите на свободное место: полетит планер.",
     "site_head": "Про этот сайт",
-    "site_text": "Собран скриптом на Python без единой зависимости. Страниц на двух языках: {pages}, вес вместе со шрифтами: {kb} КБ. Ничего не загружает с чужих серверов и после первого визита открывается без сети. Фон, знак в углу, буквы заголовка и демо сложены из одинаковых клеток: это клетки игры «Жизнь», первого проекта в списке.",
+    "site_text": "Собран скриптом на Python без единой зависимости. Страниц на двух языках: {pages}, вес вместе со шрифтами: {kb} КБ. Ничего не загружает с чужих серверов и после первого визита открывается без сети. Фон, знак в углу, буквы заголовка и демо сложены из одинаковых клеток: это клетки игры «Жизнь».",
     "run_cmd": "Выполнить в терминале:",
     "term_cmd_neofetch": "сведения о сайте",
     "term_cmd_life": "запустить планеры на главной: life 8",
@@ -139,7 +140,12 @@
     "demo_race_stop": "Один алгоритм",
     "e404_hint": "Цифры сложены из клеток «Жизни»: нажмите на них.",
     "demo_place": "Финиш",
-    "hero_hint_touch": "Поле за текстом живёт по правилам игры «Жизнь». Нажмите на свободное место: полетит планер."
+    "hero_hint_touch": "Поле за текстом живёт по правилам игры «Жизнь». Нажмите на свободное место: полетит планер.",
+    "experiments": "Эксперименты",
+    "now": "Сейчас",
+    "term_cmd_now": "открыть раздел «Сейчас»",
+    "term_cmd_labs": "показать эксперименты",
+    "term_cmd_random": "случайный эксперимент"
   },
   "en": {
     "lang_name": "English",
@@ -200,7 +206,7 @@
     "demo": "demo",
     "live_demo": "Live demo",
     "placeholder": "placeholder",
-    "projects_lead": "Four demonstration projects. Two of them run right on the page.",
+    "projects_lead": "Apps and interactive models. Filter by topic or search by technology.",
     "filter_search": "Search projects",
     "filter_tags": "Filter by tag",
     "filter_all": "All",
@@ -214,6 +220,7 @@
     "prev": "Previous",
     "next": "Next",
     "back_projects": "All projects",
+    "back_experiments": "All experiments",
     "back_journal": "All entries",
     "journal_lead": "Notes on what worked and what did not.",
     "rss": "RSS",
@@ -263,7 +270,7 @@
     "redirect": "Redirecting…",
     "hero_hint": "The field behind the text follows the rules of the Game of Life. Move the cursor over it or click an empty spot to launch a glider.",
     "site_head": "About this site",
-    "site_text": "Built by a Python script with no dependencies: {pages} pages in two languages, {kb} KB including fonts. It loads nothing from other servers and opens offline after the first visit. The background, the mark in the corner, the heading letters and the demo are made of the same cells: the cells of the Game of Life, the first project on the list.",
+    "site_text": "Built by a Python script with no dependencies: {pages} pages in two languages, {kb} KB including fonts. It loads nothing from other servers and opens offline after the first visit. The background, the mark in the corner, the heading letters and the demo are made of the same cells: the cells of the Game of Life.",
     "run_cmd": "Run in the terminal:",
     "term_cmd_neofetch": "facts about the site",
     "term_cmd_life": "launch gliders on the home page: life 8",
@@ -280,6 +287,11 @@
     "demo_race_stop": "One algorithm",
     "e404_hint": "The digits are made of Life cells: click them.",
     "demo_place": "Finish",
-    "hero_hint_touch": "The field behind the text follows the rules of the Game of Life. Tap an empty spot to launch a glider."
+    "hero_hint_touch": "The field behind the text follows the rules of the Game of Life. Tap an empty spot to launch a glider.",
+    "experiments": "Experiments",
+    "now": "Now",
+    "term_cmd_now": "open the Now page",
+    "term_cmd_labs": "list experiments",
+    "term_cmd_random": "open a random experiment"
   }
 }

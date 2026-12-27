@@ -143,7 +143,17 @@ export async function mount(box) {
 
   for (const control of box.querySelectorAll('[disabled]')) control.disabled = false;
   box.querySelector('[data-demo-msg]').hidden = true;
-  algo.value = '4';                             // начинаем с быстрой сортировки
-  shuffle();
-  if (!reduced.matches) setPlaying(true);
+  const q=new URLSearchParams(location.search);
+  if(q.has('size'))size.value=q.get('size');
+  if(q.has('speed'))speed.value=q.get('speed');
+  algo.value=/^[0-4]$/.test(q.get('algo')) ? q.get('algo') : '4';                             // начинаем с быстрой сортировки
+  box.settings=()=>({size:size.value,speed:speed.value,algo:algo.value,seed,race:+racing});
+  if(q.has('seed')){
+    seed=Number(q.get('seed'))>>>0 || 1;
+    setRacing(q.get('race')==='1');
+    setPlaying(false);
+  } else {
+    shuffle();
+    if (!reduced.matches) setPlaying(true);
+  }
 }

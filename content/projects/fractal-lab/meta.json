@@ -1,0 +1,25 @@
+{
+  "title": {
+    "ru": "Fractal Lab",
+    "en": "Fractal Lab"
+  },
+  "summary": {
+    "ru": "Множество Мандельброта. Приближай границу и меняй число итераций, чтобы увидеть, как проявляются детали.",
+    "en": "Zoom into the boundary of the Mandelbrot set and explore how the iteration limit affects detail."
+  },
+  "stack": [
+    "JavaScript",
+    "Canvas"
+  ],
+  "tags": [
+    "javascript",
+    "simulation",
+    "demo"
+  ],
+  "order": 19,
+  "date": "2026-12",
+  "hue": 255,
+  "demo": "fractal",
+  "experiment": true,
+  "links": []
+}
